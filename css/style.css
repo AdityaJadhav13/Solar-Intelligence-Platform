@@ -1,0 +1,397 @@
+/* ─── TOKENS ─────────────────────────────────────────────────────── */
+:root {
+  --bg:        #000;
+  --surface:   #0a0a0a;
+  --border:    #1d1d1f;
+  --text:      #f5f5f7;
+  --muted:     #86868b;
+  --gold:      #f7c948;
+  --gold-dim:  #c79a1a;
+  --font:      -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+  --ease:      cubic-bezier(.4,0,.2,1);
+}
+
+/* ─── RESET ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scene-img { position: absolute; inset: 0; z-index: 1; }
+
+/* ─── TYPOGRAPHY ─────────────────────────────────────────────────── */
+.eyebrow {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+h1, h2, h3 { font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
+h2 { font-size: clamp(2.5rem, 6vw, 5rem); }
+h3 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); }
+.body-copy { font-size: 1.0625rem; line-height: 1.7; color: var(--muted); max-width: 38ch; }
+.label { font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: .75rem; }
+
+/* ─── SHARED PLACEHOLDERS ────────────────────────────────────────── */
+/* Show placeholder when no photo loaded; hide when img loads */
+.bg-ph {
+  position: absolute; inset: 0; z-index: 0;
+  background: #111;
+}
+.scene-img:not([src=""]) ~ .bg-ph,
+.scene-img[src]:not([src=""])  { /* handled by JS onerror / loaded class */ }
+
+/* gradient placeholders — each tells the story even without photos */
+.bg-ph--hero   { background: radial-gradient(ellipse 80% 60% at 50% 70%, #7c5c1a 0%, #3a2a05 40%, #000 100%); }
+.bg-ph--shade  { background: linear-gradient(135deg, #1a2a3a 0%, #0d1520 50%, #050a10 100%); }
+.bg-ph--dust   { background: linear-gradient(135deg, #3a2e1a 0%, #1e1810 50%, #0a0805 100%); }
+.bg-ph--crack  { background: linear-gradient(135deg, #2a1010 0%, #180808 50%, #080303 100%); }
+.bg-ph--esp32  { background: radial-gradient(ellipse at 40% 50%, #0d2030 0%, #050f18 60%, #000 100%); }
+.bg-ph--ina219 { background: radial-gradient(ellipse at 60% 40%, #1a0d30 0%, #0d0618 60%, #000 100%); }
+.bg-ph--tca    { background: radial-gradient(ellipse at 50% 50%, #0a1a30 0%, #050d18 60%, #000 100%); }
+.bg-ph--relay  { background: radial-gradient(ellipse at 40% 60%, #200505 0%, #100303 60%, #000 100%); }
+.bg-ph--full   { background: radial-gradient(ellipse at 50% 50%, #081808 0%, #040c04 60%, #000 100%); }
+.bg-ph--panels { background: linear-gradient(160deg, #1a2e10 0%, #0a1a05 40%, #050d03 100%); }
+.bg-ph--dash   { background: linear-gradient(160deg, #050d18 0%, #020810 60%, #000 100%); }
+.bg-ph--member { background: radial-gradient(ellipse at 50% 30%, #1a1a1a 0%, #0d0d0d 100%); }
+
+/* When a real photo loads, hide its sibling placeholder */
+.scene-img.loaded + .bg-ph { display: none; }
+
+/* ─── ANIMATE-IN (hero text) ─────────────────────────────────────── */
+.animate-in {
+  opacity: 0;
+  transform: translateY(24px);
+  animation: fadeUp .9s var(--ease) forwards;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── REVEAL (scroll triggered) ─────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .8s var(--ease), transform .8s var(--ease);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── HERO ───────────────────────────────────────────────────────── */
+.s-hero {
+  position: relative;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+}
+.hero-overlay {
+  position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(to bottom, rgba(0,0,0,.35) 0%, rgba(0,0,0,.6) 60%, rgba(0,0,0,.9) 100%);
+}
+.hero-copy {
+  position: relative; z-index: 3;
+  text-align: center;
+  padding: 0 1.5rem;
+}
+.hero-h1 {
+  font-size: clamp(3rem, 9vw, 7.5rem);
+  color: #fff;
+  margin-bottom: 1.5rem;
+}
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: rgba(255,255,255,.65);
+}
+.scroll-cue {
+  position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+  z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: .75rem;
+  color: rgba(255,255,255,.4);
+  font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase;
+}
+.scroll-line {
+  width: 1px; height: 3rem;
+  background: linear-gradient(to bottom, rgba(255,255,255,.4), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%,100% { opacity: .4; transform: scaleY(1); }
+  50%      { opacity: 1;  transform: scaleY(1.2); }
+}
+
+/* ─── STICKY OUTER WRAPPER ───────────────────────────────────────── */
+.s-sticky-outer {
+  position: relative;
+  /* height set by JS: slides * 100vh + buffer */
+}
+.s-sticky-inner {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* ─── PROBLEM SLIDES ─────────────────────────────────────────────── */
+.prob-slide {
+  position: absolute; inset: 0;
+  display: flex; align-items: center;
+  opacity: 0;
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+  transform: translateY(30px);
+  pointer-events: none;
+}
+.prob-slide.active {
+  opacity: 1; transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ─── SPLIT LAYOUT ───────────────────────────────────────────────── */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  width: 100%;
+}
+.split--rev { direction: rtl; }
+.split--rev > * { direction: ltr; }
+
+.split-img {
+  position: relative;
+  overflow: hidden;
+}
+.split-text {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(2rem, 6vw, 6rem);
+  background: linear-gradient(90deg, rgba(0,0,0,.95) 0%, rgba(0,0,0,.8) 100%);
+}
+.split-text h2 {
+  margin-bottom: 1.5rem;
+  font-size: clamp(2rem, 4.5vw, 3.75rem);
+}
+
+/* ─── TRANSITION SECTION ─────────────────────────────────────────── */
+.s-transition {
+  min-height: 60vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 6rem 2rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.transition-copy { text-align: center; }
+.big-h2 {
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -.03em;
+  background: linear-gradient(135deg, #fff 0%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── HARDWARE SLIDES ────────────────────────────────────────────── */
+.hw-slide {
+  position: absolute; inset: 0;
+  display: flex; align-items: center;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+  pointer-events: none;
+}
+.hw-slide.active {
+  opacity: 1; transform: translateX(0);
+  pointer-events: auto;
+}
+.hw-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  width: 100%;
+}
+.hw-layout--rev { direction: rtl; }
+.hw-layout--rev > * { direction: ltr; }
+.hw-img-wrap { position: relative; overflow: hidden; }
+.hw-text {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(2rem, 6vw, 6rem);
+  background: var(--bg);
+}
+.hw-num {
+  font-size: 4.5rem; font-weight: 800;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: .5rem;
+  font-variant-numeric: tabular-nums;
+}
+.hw-text h3 { margin-bottom: .25rem; }
+.hw-role { font-size: .875rem; color: var(--muted); margin-bottom: 1.25rem; }
+
+.tags {
+  display: flex; flex-wrap: wrap; gap: .5rem;
+  margin-top: 1.5rem;
+}
+.tags span {
+  font-size: .75rem; font-weight: 500;
+  padding: .35rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+
+/* ─── DOTS ───────────────────────────────────────────────────────── */
+.slide-dots {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  display: flex; gap: .5rem; z-index: 10;
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,.25);
+  transition: background .3s, width .3s;
+}
+.dot--active { background: var(--gold); width: 20px; border-radius: 99px; }
+
+/* ─── HOW IT WORKS ───────────────────────────────────────────────── */
+.s-how {
+  padding: clamp(5rem, 10vw, 10rem) clamp(1.5rem, 6vw, 6rem);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.how-header { margin-bottom: 4rem; }
+.how-header h2 { font-size: clamp(2.5rem, 5vw, 4rem); }
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2.5rem;
+}
+.how-step {
+  display: flex; gap: 1.25rem;
+}
+.step-n {
+  font-size: 3rem; font-weight: 800;
+  color: var(--gold);
+  line-height: 1;
+  flex-shrink: 0;
+}
+.step-body h3 { font-size: 1.375rem; margin-bottom: .75rem; font-weight: 600; }
+.step-body p  { font-size: .9375rem; color: var(--muted); line-height: 1.65; }
+
+/* ─── PANELS + STATS ─────────────────────────────────────────────── */
+.s-panels {
+  position: relative;
+  height: 80vh;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.panels-bg { position: absolute; inset: 0; }
+.panels-overlay {
+  position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,.7));
+}
+.stats {
+  position: relative; z-index: 3;
+  display: flex; gap: clamp(3rem, 8vw, 7rem);
+  text-align: center;
+}
+.stat-n {
+  display: block;
+  font-size: clamp(4rem, 9vw, 7rem);
+  font-weight: 800;
+  color: var(--gold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-label {
+  font-size: .875rem;
+  color: rgba(255,255,255,.6);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* ─── DASHBOARD ──────────────────────────────────────────────────── */
+.s-dashboard {
+  padding: clamp(5rem, 10vw, 10rem) clamp(1.5rem, 6vw, 6rem);
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 4rem;
+  align-items: center;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.dash-text h2 { font-size: clamp(2.25rem, 4.5vw, 3.75rem); margin-bottom: 1.25rem; }
+.dash-frame { border-radius: 16px; overflow: hidden; box-shadow: 0 40px 100px rgba(0,0,0,.8); }
+.dash-screen {
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+}
+
+/* ─── TEAM ───────────────────────────────────────────────────────── */
+.s-team {
+  padding: clamp(5rem, 10vw, 10rem) clamp(1.5rem, 6vw, 6rem);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.team-header { margin-bottom: 4rem; }
+.team-header h2 { font-size: clamp(2.25rem, 4.5vw, 3.75rem); }
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+.member-img {
+  position: relative;
+  aspect-ratio: 3/4;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  background: #111;
+}
+.member-name { font-size: 1.125rem; font-weight: 600; margin-bottom: .25rem; }
+.member-role { font-size: .875rem; color: var(--muted); }
+
+/* ─── FOOTER ─────────────────────────────────────────────────────── */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 4rem clamp(1.5rem, 6vw, 6rem);
+  text-align: center;
+}
+.footer-name { font-size: 1.25rem; font-weight: 700; color: var(--gold); margin-bottom: .5rem; }
+.footer-tag  { font-size: .9375rem; color: var(--muted); margin-bottom: .5rem; }
+.footer-note { font-size: .8125rem; color: #444; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .split, .split--rev,
+  .hw-layout, .hw-layout--rev {
+    grid-template-columns: 1fr;
+    grid-template-rows: 50% 50%;
+    direction: ltr;
+  }
+  .split-text, .hw-text { padding: 1.75rem; }
+  .split-text h2, .hw-text h3 { font-size: 1.75rem; }
+
+  .s-dashboard { grid-template-columns: 1fr; gap: 2.5rem; }
+  .team-grid   { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+
+  .hero-h1 { font-size: clamp(2.5rem, 11vw, 4rem); }
+  .stats   { flex-direction: column; gap: 2rem; }
+  .how-steps { grid-template-columns: 1fr; }
+}
